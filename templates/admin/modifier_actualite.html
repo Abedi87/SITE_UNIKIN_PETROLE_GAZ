@@ -1,0 +1,114 @@
+
+{% extends "base.html" %}
+
+{% block title %}Modifier une actualité | UNIKIN{% endblock %}
+
+{% block content %}
+
+<section class="container" style="padding:35px 0; max-width:900px;">
+
+    <h1 style="color:#102c54;">
+        Modifier une actualité
+    </h1>
+
+    <p style="color:#52677f;">
+        Modifiez les informations de cette actualité scientifique.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for categorie, message in messages %}
+                <div style="padding:12px; margin:15px 0;
+                    background:#fdecea; color:#a52a2a;
+                    border-radius:6px;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST"
+          enctype="multipart/form-data"
+          style="background:#f3f6f9; padding:25px;
+          border:1px solid #dce4eb; border-radius:8px;">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <div style="margin-bottom:20px;">
+            <label for="titre"><strong>Titre de l'actualité *</strong></label>
+            <input type="text"
+                   id="titre"
+                   name="titre"
+                   maxlength="250"
+                   value="{{ actualite['titre'] }}"
+                   required
+                   style="width:100%; padding:12px;
+                   margin-top:8px; box-sizing:border-box;">
+        </div>
+
+        <div style="margin-bottom:20px;">
+            <label for="resume"><strong>Résumé</strong></label>
+            <textarea id="resume"
+                      name="resume"
+                      rows="3"
+                      maxlength="1000"
+                      style="width:100%; padding:12px;
+                      margin-top:8px; box-sizing:border-box;">{{ actualite['resume'] or '' }}</textarea>
+        </div>
+
+        <div style="margin-bottom:20px;">
+            <label for="contenu"><strong>Contenu complet *</strong></label>
+            <textarea id="contenu"
+                      name="contenu"
+                      rows="10"
+                      required
+                      style="width:100%; padding:12px;
+                      margin-top:8px; box-sizing:border-box;">{{ actualite['contenu'] }}</textarea>
+        </div>
+
+        {% if actualite['image'] %}
+            <div style="margin-bottom:20px;">
+                <p><strong>Image actuellement utilisée :</strong></p>
+                <img
+                    src="{{ url_for('static', filename='actualites/' ~ actualite['image']) }}"
+                    alt="Image actuelle"
+                    style="max-width:300px; max-height:200px;
+                    object-fit:cover; border-radius:6px;">
+            </div>
+        {% endif %}
+
+        <div style="margin-bottom:25px;">
+            <label for="image"><strong>Remplacer l'image (facultatif)</strong></label>
+            <input type="file"
+                   id="image"
+                   name="image"
+                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                   style="display:block; margin-top:10px;">
+
+            <p style="font-size:13px; color:#52677f;">
+                Formats acceptés : JPG, JPEG, PNG et WEBP.
+                Taille maximale : 5 Mo.
+                Si vous ne sélectionnez aucune image, l'image actuelle sera conservée.
+            </p>
+        </div>
+
+        <button type="submit"
+                style="background:#102c54; color:white;
+                border:0; padding:13px 22px;
+                border-radius:5px; cursor:pointer;">
+            Enregistrer les modifications
+        </button>
+
+        <a href="{{ url_for('admin_actualites') }}"
+           style="display:inline-block; margin-left:12px;
+           color:#52677f; text-decoration:none;">
+            Annuler
+        </a>
+
+    </form>
+
+</section>
+
+{% endblock %}

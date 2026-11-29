@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}UNIKIN - Génie des Procédés{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="site-header">
+
+        <div class="site-brand">
+            <div class="site-logo">UNIKIN</div>
+
+            <div>
+                <strong>UNIVERSITÉ DE KINSHASA</strong>
+                <p>FACULTÉ DE PÉTROLE ET GAZ</p>
+            </div>
+        </div>
+
+        <nav class="site-nav">
+            <a href="{{ url_for('accueil') }}">Accueil</a>
+            <a href="{{ url_for('departement') }}">Département</a>
+            <a href="{{ url_for('formations') }}">Formations</a>
+            <a href="{{ url_for('liste_professeurs') }}">Corps professoral</a>
+            <a href="{{ url_for('recherche') }}">Recherche</a>
+            <a href="{{ url_for('actualites') }}">Actualités</a>
+            <a href="{{ url_for('contact') }}">Contact</a>
+        </nav>
+
+    </header>
+
+    <main class="site-main">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="site-footer">
+
+        <h3>UNIVERSITÉ DE KINSHASA</h3>
+
+        <p>Faculté de Pétrole et Gaz</p>
+
+        <p>
+            Département de Génie des Procédés,
+            Raffinage et Pétrochimie
+        </p>
+
+        <p>© 2026 — Portail académique en projet</p>
+
+        <p style="margin-top: 20px;">
+            <a href="{{ url_for('admin_connexion') }}"
+               style="color: #d6ad50; text-decoration: none; font-size: 14px;">
+                Administration
+            </a>
+        </p>
+
+    </footer>
+
+</body>
+</html>

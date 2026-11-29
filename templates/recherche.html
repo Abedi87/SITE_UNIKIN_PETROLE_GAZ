@@ -1,0 +1,334 @@
+
+{% extends "base.html" %}
+
+{% block title %}Bibliothèque numérique | UNIKIN{% endblock %}
+
+{% block content %}
+
+<!-- ==========================================
+     SECTION PRINCIPALE
+========================================== -->
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>RECHERCHE SCIENTIFIQUE</h1>
+        <p>Innovation, expertise et valorisation des travaux scientifiques</p>
+    </div>
+</section>
+
+
+<!-- ==========================================
+     PRESENTATION DE LA RECHERCHE
+========================================== -->
+
+<section class="welcome">
+    <div class="container">
+
+        <h2>La recherche scientifique</h2>
+
+        <p>
+            Le Département de Génie des Procédés, Raffinage et
+            Pétrochimie encourage la recherche scientifique,
+            l'innovation technologique et la production de
+            connaissances dans les domaines de l'énergie,
+            des hydrocarbures et des transformations industrielles.
+        </p>
+
+    </div>
+</section>
+
+
+<!-- ==========================================
+     AXES DE RECHERCHE
+========================================== -->
+
+<section class="domains">
+    <div class="container">
+
+        <h2>Nos axes de recherche</h2>
+
+        <div class="domain-grid">
+
+            <div class="domain-card">
+                <h3>Génie des procédés</h3>
+                <p>
+                    Modélisation, simulation et optimisation
+                    des procédés industriels.
+                </p>
+            </div>
+
+            <div class="domain-card">
+                <h3>Raffinage</h3>
+                <p>
+                    Traitement, séparation et valorisation
+                    des hydrocarbures.
+                </p>
+            </div>
+
+            <div class="domain-card">
+                <h3>Pétrochimie</h3>
+                <p>
+                    Transformations chimiques et valorisation
+                    des ressources pétrolières.
+                </p>
+            </div>
+
+            <div class="domain-card">
+                <h3>Énergie et environnement</h3>
+                <p>
+                    Technologies énergétiques et maîtrise
+                    des impacts environnementaux.
+                </p>
+            </div>
+
+            <div class="domain-card">
+                <h3>Simulation numérique</h3>
+                <p>
+                    Modélisation informatique et analyse
+                    des systèmes industriels.
+                </p>
+            </div>
+
+            <div class="domain-card">
+                <h3>Innovation technologique</h3>
+                <p>
+                    Développement de solutions scientifiques
+                    adaptées aux besoins industriels.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ==========================================
+     BIBLIOTHEQUE NUMERIQUE
+========================================== -->
+
+<section class="welcome">
+    <div class="container">
+
+        <h2>Bibliothèque numérique des mémoires soutenus</h2>
+
+        <p>
+            Cette bibliothèque rassemble les travaux de recherche
+            réalisés par les étudiants du département après leur
+            soutenance, leur validation académique et l'autorisation
+            de leur diffusion.
+        </p>
+
+        <p>
+            Les visiteurs peuvent rechercher les travaux par titre,
+            nom de l'étudiant ou nom du directeur de mémoire.
+        </p>
+
+
+        <!-- FORMULAIRE DE RECHERCHE -->
+
+        <div class="domain-card">
+
+            <h3>Rechercher un mémoire</h3>
+
+            <form method="GET" action="{{ url_for('recherche') }}">
+
+                <label for="q">
+                    Titre, étudiant ou directeur
+                </label>
+
+                <input
+                    type="search"
+                    id="q"
+                    name="q"
+                    value="{{ q }}"
+                    placeholder="Ex. : étude du raffinage, nom de l'étudiant..."
+                    style="width:100%; padding:12px; margin:10px 0; box-sizing:border-box;"
+                >
+
+                <label for="annee">
+                    Année académique
+                </label>
+
+                <select
+                    id="annee"
+                    name="annee"
+                    style="width:100%; padding:12px; margin:10px 0;"
+                >
+
+                    <option value="">Toutes les années</option>
+
+                    {% for a in annees %}
+                    <option
+                        value="{{ a['annee'] }}"
+                        {% if annee == a['annee'] %}selected{% endif %}
+                    >
+                        {{ a['annee'] }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+
+                <label for="domaine">
+                    Domaine scientifique
+                </label>
+
+                <select
+                    id="domaine"
+                    name="domaine"
+                    style="width:100%; padding:12px; margin:10px 0;"
+                >
+
+                    <option value="">Tous les domaines</option>
+
+                    {% for d in domaines %}
+                    <option
+                        value="{{ d['domaine'] }}"
+                        {% if domaine == d['domaine'] %}selected{% endif %}
+                    >
+                        {{ d['domaine'] }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+
+                <button
+                    type="submit"
+                    style="padding:12px 25px; cursor:pointer;"
+                >
+                    Rechercher
+                </button>
+
+                <a
+                    href="{{ url_for('recherche') }}"
+                    style="margin-left:12px;"
+                >
+                    Réinitialiser
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ==========================================
+     CATALOGUE DES MEMOIRES PUBLIES
+========================================== -->
+
+<section class="domains">
+    <div class="container">
+
+        <h2>Catalogue des mémoires</h2>
+
+        <p>
+            Nombre de mémoires publiés :
+            <strong>{{ memoires|length }}</strong>
+        </p>
+
+
+        {% if memoires %}
+
+            <div class="domain-grid">
+
+                {% for memoire in memoires %}
+
+                <div class="domain-card">
+
+                    <h3>{{ memoire['titre'] }}</h3>
+
+                    <p>
+                        <strong>Étudiant :</strong>
+                        {{ memoire['etudiant'] }}
+                    </p>
+
+                    <p>
+                        <strong>Directeur :</strong>
+                        {{ memoire['directeur'] or 'Non renseigné' }}
+                    </p>
+
+
+                    {% if memoire['codirecteur'] %}
+                    <p>
+                        <strong>Codirecteur :</strong>
+                        {{ memoire['codirecteur'] }}
+                    </p>
+                    {% endif %}
+
+
+                    <p>
+                        <strong>Année académique :</strong>
+                        {{ memoire['annee'] or 'Non renseignée' }}
+                    </p>
+
+                    <p>
+                        <strong>Domaine :</strong>
+                        {{ memoire['domaine'] or 'Non renseigné' }}
+                    </p>
+
+
+                    {% if memoire['resume'] %}
+                    <p>
+                        {{ memoire['resume'] }}
+                    </p>
+                    {% endif %}
+
+
+                    <!-- NOUVEAU LIEN DE CONSULTATION PUBLIQUE -->
+
+                    {% if memoire['fichier_pdf'] %}
+
+                    <p style="margin-top:20px;">
+
+                        <a
+                            href="{{ url_for('consulter_memoire_public', memoire_id=memoire['id']) }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style="
+                                display:inline-block;
+                                padding:12px 20px;
+                                background:#102c54;
+                                color:white;
+                                text-decoration:none;
+                                border-radius:6px;
+                                font-weight:600;
+                            "
+                        >
+                            Consulter le mémoire PDF
+                        </a>
+
+                    </p>
+
+                    {% endif %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+        {% else %}
+
+            <div class="domain-card">
+
+                <h3>Aucun mémoire publié pour le moment</h3>
+
+                <p>
+                    La bibliothèque numérique est opérationnelle.
+                    Les mémoires apparaîtront ici dès leur enregistrement,
+                    leur validation et leur publication par l'administration.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}

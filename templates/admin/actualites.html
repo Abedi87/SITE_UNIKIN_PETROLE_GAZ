@@ -1,0 +1,205 @@
+
+{% extends "base.html" %}
+
+{% block title %}Gestion des actualités | UNIKIN{% endblock %}
+
+{% block content %}
+
+<section class="container" style="padding:35px 0;">
+
+    <h1 style="color:#102c54;">
+        Gestion des actualités et annonces scientifiques
+    </h1>
+
+    <p style="color:#52677f; line-height:1.6;">
+        Gérez les informations scientifiques, les événements,
+        les conférences et les annonces de la Faculté de Pétrole et Gaz.
+    </p>
+
+    <!-- MESSAGES DE CONFIRMATION -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for categorie, message in messages %}
+                <div style="padding:12px; margin:15px 0; border-radius:6px;
+                    background:#e8f5e9; color:#1b5e20;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- BOUTONS DE NAVIGATION -->
+    <div style="margin:25px 0;">
+
+        <a href="{{ url_for('admin_tableau') }}"
+           style="display:inline-block; background:#52677f;
+           color:white; padding:11px 17px; text-decoration:none;
+           border-radius:5px; margin:5px;">
+            Retour au tableau de bord
+        </a>
+
+        <a href="{{ url_for('ajouter_actualite') }}"
+           style="display:inline-block; background:#102c54;
+           color:white; padding:11px 17px; text-decoration:none;
+           border-radius:5px; margin:5px;">
+            + Ajouter une actualité
+        </a>
+
+    </div>
+
+    <hr style="border:0; border-top:1px solid #ddd; margin:25px 0;">
+
+    <!-- LISTE DES ACTUALITES -->
+    <h2 style="color:#102c54;">Actualités enregistrées</h2>
+
+    {% if actualites %}
+
+        {% for actualite in actualites %}
+
+            <article style="border:1px solid #dce4eb;
+                border-radius:8px; padding:20px; margin:20px 0;
+                background:#f8fafc;">
+
+                <div style="display:flex; flex-wrap:wrap;
+                    gap:20px; align-items:flex-start;">
+
+                    <!-- IMAGE -->
+                    {% if actualite['image'] %}
+                        <img
+                            src="{{ url_for('static', filename='actualites/' ~ actualite['image']) }}"
+                            alt="Image de l'actualité"
+                            style="width:180px; max-width:100%;
+                            height:130px; object-fit:cover;
+                            border-radius:6px;">
+                    {% endif %}
+
+                    <!-- INFORMATIONS -->
+                    <div style="flex:1; min-width:220px;">
+
+                        <h3 style="color:#102c54; margin-top:0;">
+                            {{ actualite['titre'] }}
+                        </h3>
+
+                        <p style="color:#52677f;">
+                            {{ actualite['resume'] or 'Aucun résumé disponible.' }}
+                        </p>
+
+                        <p>
+                            <strong>Statut :</strong>
+
+                            {% if actualite['publie'] %}
+                                <span style="color:green; font-weight:bold;">
+                                    Publiée
+                                </span>
+                            {% else %}
+                                <span style="color:#bd8b18; font-weight:bold;">
+                                    En attente de publication
+                                </span>
+                            {% endif %}
+                        </p>
+
+                        <p style="font-size:13px; color:#777;">
+                            Date de création :
+                            {{ actualite['date_creation'] }}
+                        </p>
+
+                        {% if actualite['date_publication'] %}
+                            <p style="font-size:13px; color:#777;">
+                                Date de publication :
+                                {{ actualite['date_publication'] }}
+                            </p>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <!-- ACTIONS DE GESTION -->
+                <hr style="border:0; border-top:1px solid #e0e5eb;
+                    margin:20px 0;">
+
+                <div style="display:flex; flex-wrap:wrap;
+                    align-items:center; gap:10px;">
+
+                    <!-- MODIFIER -->
+                    <a href="{{ url_for('modifier_actualite', actualite_id=actualite['id']) }}"
+                       style="display:inline-block; background:#245b91;
+                       color:white; padding:10px 15px;
+                       text-decoration:none; border-radius:5px;">
+                        Modifier
+                    </a>
+
+                    <!-- PUBLIER / DEPUBLIER -->
+                    <form method="POST"
+                          action="{{ url_for('changer_publication_actualite', actualite_id=actualite['id']) }}"
+                          style="margin:0;">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token }}">
+
+                        <button type="submit"
+                                style="background:{% if actualite['publie'] %}#bd8b18{% else %}#287a48{% endif %};
+                                color:white; padding:10px 15px;
+                                border:0; border-radius:5px;
+                                cursor:pointer;">
+
+                            {% if actualite['publie'] %}
+                                Dépublier
+                            {% else %}
+                                Publier
+                            {% endif %}
+
+                        </button>
+
+                    </form>
+
+                    <!-- SUPPRIMER -->
+                    <form method="POST"
+                          action="{{ url_for('supprimer_actualite', actualite_id=actualite['id']) }}"
+                          onsubmit="return confirm('Voulez-vous vraiment supprimer définitivement cette actualité ?');"
+                          style="margin:0;">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token }}">
+
+                        <button type="submit"
+                                style="background:#b52b2b;
+                                color:white; padding:10px 15px;
+                                border:0; border-radius:5px;
+                                cursor:pointer;">
+                            Supprimer
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div style="padding:25px; text-align:center;
+            background:#f3f6f9; border-radius:8px;">
+
+            <p style="color:#52677f;">
+                Aucune actualité n'a encore été enregistrée.
+            </p>
+
+            <a href="{{ url_for('ajouter_actualite') }}"
+               style="display:inline-block; background:#102c54;
+               color:white; padding:11px 17px;
+               text-decoration:none; border-radius:5px;">
+                Ajouter la première actualité
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,100 @@
+
+{% extends "base.html" %}
+
+{% block title %}Gestion du corps professoral{% endblock %}
+
+{% block content %}
+<section class="admin-professeurs">
+
+    <div class="admin-professeurs-entete">
+        <div>
+            <h1>Corps professoral et scientifique</h1>
+            <p>Gestion des profils des enseignants et chercheurs de la faculté.</p>
+        </div>
+
+        <a href="{{ url_for('ajouter_professeur') }}" class="btn-professeur">
+            + Ajouter un professeur
+        </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for categorie, message in messages %}
+                <div class="message-professeur {{ categorie }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if professeurs %}
+        <div class="table-professeurs">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Nom</th>
+                        <th>Grade</th>
+                        <th>Spécialité</th>
+                        <th>Fonction</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for professeur in professeurs %}
+                    <tr>
+                        <td>
+                            {% if professeur.photo %}
+                                <img
+                                    src="{{ url_for('static', filename='professeurs/' ~ professeur.photo) }}"
+                                    alt="Photo de {{ professeur.nom }}"
+                                    class="photo-professeur-admin"
+                                >
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>{{ professeur.nom }}</td>
+                        <td>{{ professeur.grade }}</td>
+                        <td>{{ professeur.specialite or 'Non renseignée' }}</td>
+                        <td>{{ professeur.fonction or 'Non renseignée' }}</td>
+
+                        <td class="actions-professeur">
+                            <a
+                                href="{{ url_for('modifier_professeur', professeur_id=professeur.id) }}"
+                                class="btn-modifier-professeur"
+                            >
+                                Modifier
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('supprimer_professeur', professeur_id=professeur.id) }}"
+                                onsubmit="return confirm('Confirmer la suppression de ce professeur ?');"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token }}"
+                                >
+                                <button type="submit" class="btn-supprimer-professeur">
+                                    Supprimer
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="aucun-professeur">
+            <h2>Aucun professeur enregistré</h2>
+            <p>Commencez par ajouter les premiers membres du corps professoral.</p>
+        </div>
+    {% endif %}
+
+</section>
+{% endblock %}

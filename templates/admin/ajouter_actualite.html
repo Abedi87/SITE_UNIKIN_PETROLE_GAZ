@@ -1,0 +1,122 @@
+
+{% extends "base.html" %}
+
+{% block title %}Ajouter une actualité | UNIKIN{% endblock %}
+
+{% block content %}
+
+<section class="container" style="padding:35px 0; max-width:900px;">
+
+    <h1 style="color:#102c54;">
+        Ajouter une actualité ou une annonce scientifique
+    </h1>
+
+    <p style="color:#52677f; line-height:1.6;">
+        Publiez les informations relatives aux activités scientifiques,
+        conférences, séminaires, colloques et événements de la Faculté.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for categorie, message in messages %}
+                <div style="background:#fdecea; color:#a52a2a;
+                    padding:12px; margin:15px 0; border-radius:6px;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST"
+          enctype="multipart/form-data"
+          style="background:#f3f6f9; padding:25px;
+          border:1px solid #dce4eb; border-radius:8px;">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <div style="margin-bottom:20px;">
+            <label for="titre" style="display:block; font-weight:bold;
+                margin-bottom:8px;">
+                Titre de l'actualité *
+            </label>
+
+            <input type="text"
+                   id="titre"
+                   name="titre"
+                   maxlength="250"
+                   required
+                   placeholder="Ex. : Conférence scientifique sur le pétrole et le gaz"
+                   style="width:100%; padding:12px;
+                   border:1px solid #ccd5df; border-radius:5px;
+                   box-sizing:border-box;">
+        </div>
+
+        <div style="margin-bottom:20px;">
+            <label for="resume" style="display:block; font-weight:bold;
+                margin-bottom:8px;">
+                Résumé de l'actualité
+            </label>
+
+            <textarea id="resume"
+                      name="resume"
+                      rows="3"
+                      maxlength="1000"
+                      placeholder="Présentez brièvement cette actualité..."
+                      style="width:100%; padding:12px;
+                      border:1px solid #ccd5df; border-radius:5px;
+                      box-sizing:border-box;"></textarea>
+        </div>
+
+        <div style="margin-bottom:20px;">
+            <label for="contenu" style="display:block; font-weight:bold;
+                margin-bottom:8px;">
+                Contenu complet *
+            </label>
+
+            <textarea id="contenu"
+                      name="contenu"
+                      rows="10"
+                      required
+                      placeholder="Rédigez ici le contenu complet de l'actualité..."
+                      style="width:100%; padding:12px;
+                      border:1px solid #ccd5df; border-radius:5px;
+                      box-sizing:border-box;"></textarea>
+        </div>
+
+        <div style="margin-bottom:25px;">
+            <label for="image" style="display:block; font-weight:bold;
+                margin-bottom:8px;">
+                Image illustrative (facultative)
+            </label>
+
+            <input type="file"
+                   id="image"
+                   name="image"
+                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+            <p style="font-size:13px; color:#52677f;">
+                Formats acceptés : JPG, JPEG, PNG et WEBP.
+                Taille maximale : 5 Mo.
+            </p>
+        </div>
+
+        <button type="submit"
+                style="background:#102c54; color:white;
+                border:0; padding:13px 22px;
+                border-radius:5px; cursor:pointer;">
+            Enregistrer l'actualité
+        </button>
+
+        <a href="{{ url_for('admin_actualites') }}"
+           style="display:inline-block; margin-left:12px;
+           color:#52677f; text-decoration:none;">
+            Annuler
+        </a>
+
+    </form>
+
+</section>
+
+{% endblock %}

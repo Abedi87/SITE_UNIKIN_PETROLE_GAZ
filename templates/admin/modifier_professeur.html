@@ -1,0 +1,146 @@
+
+{% extends "base.html" %}
+
+{% block title %}Modifier le professeur{% endblock %}
+
+{% block content %}
+<section class="formulaire-professeur">
+
+    <div class="formulaire-professeur-entete">
+        <h1>Modifier le profil du professeur</h1>
+        <p>Actualisez les informations professionnelles et scientifiques.</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token }}"
+        >
+
+        <div class="champ-professeur">
+            <label for="nom">Nom complet *</label>
+            <input
+                type="text"
+                id="nom"
+                name="nom"
+                value="{{ professeur.nom }}"
+                required
+            >
+        </div>
+
+        <div class="champ-professeur">
+            <label for="grade">Grade académique *</label>
+            <select id="grade" name="grade" required>
+                {% for grade in [
+                    "Professeur ordinaire",
+                    "Professeur",
+                    "Professeur associé",
+                    "Chef de travaux",
+                    "Assistant",
+                    "Chercheur",
+                    "Autre"
+                ] %}
+                    <option
+                        value="{{ grade }}"
+                        {% if professeur.grade == grade %}selected{% endif %}
+                    >
+                        {{ grade }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="champ-professeur">
+            <label for="specialite">Spécialité scientifique</label>
+            <input
+                type="text"
+                id="specialite"
+                name="specialite"
+                value="{{ professeur.specialite or '' }}"
+            >
+        </div>
+
+        <div class="champ-professeur">
+            <label for="fonction">Fonction au sein de la faculté</label>
+            <input
+                type="text"
+                id="fonction"
+                name="fonction"
+                value="{{ professeur.fonction or '' }}"
+            >
+        </div>
+
+        <div class="champ-professeur">
+            <label for="email">Adresse électronique professionnelle</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{ professeur.email or '' }}"
+            >
+        </div>
+
+        <div class="champ-professeur">
+            <label for="biographie">Présentation professionnelle</label>
+            <textarea
+                id="biographie"
+                name="biographie"
+                rows="5"
+            >{{ professeur.biographie or '' }}</textarea>
+        </div>
+
+        <div class="champ-professeur">
+            <label>Photographie actuelle</label>
+
+            {% if professeur.photo %}
+                <img
+                    src="{{ url_for('static', filename='professeurs/' ~ professeur.photo) }}"
+                    alt="Photo de {{ professeur.nom }}"
+                    class="photo-professeur-admin"
+                >
+            {% else %}
+                <p>Aucune photographie enregistrée.</p>
+            {% endif %}
+        </div>
+
+        <div class="champ-professeur">
+            <label for="photo">Remplacer la photographie</label>
+            <input
+                type="file"
+                id="photo"
+                name="photo"
+                accept=".jpg,.jpeg,.png,.webp"
+            >
+            <small>Laissez ce champ vide pour conserver la photographie actuelle. Maximum : 5 Mo.</small>
+        </div>
+
+        <div class="champ-professeur">
+            <label for="ordre_affichage">Ordre d'affichage</label>
+            <input
+                type="number"
+                id="ordre_affichage"
+                name="ordre_affichage"
+                value="{{ professeur.ordre_affichage or 0 }}"
+                min="0"
+            >
+        </div>
+
+        <div class="boutons-formulaire-professeur">
+            <button type="submit" class="btn-enregistrer-professeur">
+                Enregistrer les modifications
+            </button>
+
+            <a
+                href="{{ url_for('admin_professeurs') }}"
+                class="btn-retour-professeur"
+            >
+                Annuler
+            </a>
+        </div>
+
+    </form>
+
+</section>
+{% endblock %}

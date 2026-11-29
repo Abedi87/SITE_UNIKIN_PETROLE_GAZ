@@ -1,0 +1,113 @@
+
+{% extends "base.html" %}
+
+{% block title %}Corps professoral et scientifique | Faculté de Pétrole et Gaz{% endblock %}
+
+{% block content %}
+
+<section class="professeurs-hero">
+    <div class="professeurs-hero-contenu">
+        <span class="professeurs-surtitre">UNIVERSITÉ DE KINSHASA</span>
+        <h1>Corps professoral et scientifique</h1>
+        <p>
+            Découvrez les enseignants, chercheurs et experts qui contribuent
+            à la formation, à la recherche et au rayonnement scientifique
+            de notre Faculté de Pétrole et Gaz.
+        </p>
+    </div>
+</section>
+
+<section class="galerie-professeurs">
+
+    <div class="galerie-professeurs-intro">
+        <span>NOTRE COMMUNAUTÉ ACADÉMIQUE</span>
+        <h2>Des compétences au service de l'excellence</h2>
+        <p>
+            Une équipe académique engagée dans la transmission des connaissances,
+            l'innovation et le développement du secteur pétrolier et gazier.
+        </p>
+    </div>
+
+    {% if professeurs %}
+
+        <div class="grille-professeurs">
+
+            {% for professeur in professeurs %}
+
+            <article class="carte-professeur">
+
+                <div class="carte-professeur-photo">
+
+                    {% if professeur.photo %}
+                        <img
+                            src="{{ url_for('static', filename='professeurs/' ~ professeur.photo) }}"
+                            alt="Portrait de {{ professeur.nom }}"
+                            loading="lazy"
+                        >
+                    {% else %}
+                        <div class="professeur-photo-placeholder">
+                            <span>{{ professeur.nom[:1]|upper }}</span>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <div class="carte-professeur-informations">
+
+                    <span class="professeur-grade">
+                        {{ professeur.grade }}
+                    </span>
+
+                    <h3>{{ professeur.nom }}</h3>
+
+                    {% if professeur.fonction %}
+                        <p class="professeur-fonction">
+                            {{ professeur.fonction }}
+                        </p>
+                    {% endif %}
+
+                    {% if professeur.specialite %}
+                        <div class="professeur-specialite">
+                            <span>Spécialité</span>
+                            <p>{{ professeur.specialite }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if professeur.biographie %}
+                        <p class="professeur-biographie">
+                            {{ professeur.biographie }}
+                        </p>
+                    {% endif %}
+
+                    {% if professeur.email %}
+                        <a
+                            href="mailto:{{ professeur.email }}"
+                            class="professeur-email"
+                        >
+                            Contacter par e-mail
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="galerie-professeurs-vide">
+            <h3>La galerie est en préparation</h3>
+            <p>
+                Les profils des membres du corps professoral et scientifique
+                seront prochainement disponibles.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

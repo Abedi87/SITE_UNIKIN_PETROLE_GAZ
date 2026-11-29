@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion administrateur | UNIKIN</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-box {
+            background: white;
+            width: 90%;
+            max-width: 420px;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.10);
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #102b50;
+            text-align: center;
+        }
+
+        p {
+            text-align: center;
+            color: #555;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #102b50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #c69b35;
+        }
+
+        .error {
+            background: #ffe9e9;
+            color: #a00000;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .retour {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            color: #102b50;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-box">
+
+        <h1>UNIKIN</h1>
+
+        <p>
+            Espace d'administration<br>
+            Faculté de Pétrole et Gaz
+        </p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="error">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <label for="identifiant">Identifiant</label>
+
+            <input
+                type="text"
+                id="identifiant"
+                name="identifiant"
+                required
+                autocomplete="username"
+            >
+
+            <label for="mot_de_passe">Mot de passe</label>
+
+            <input
+                type="password"
+                id="mot_de_passe"
+                name="mot_de_passe"
+                required
+                autocomplete="current-password"
+            >
+
+            <button type="submit">Se connecter</button>
+
+        </form>
+
+        <a class="retour" href="{{ url_for('accueil') }}">
+            Retour au site
+        </a>
+
+    </div>
+
+</body>
+</html>

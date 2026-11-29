@@ -1,0 +1,99 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="container" style="max-width:850px; margin:40px auto; padding:25px;">
+
+    <h1>Modifier un mémoire</h1>
+    <p>Corrige les informations du mémoire sélectionné.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div style="background:#fff3cd; color:#856404; padding:12px; margin:15px 0; border-radius:5px;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div style="margin-bottom:18px;">
+            <label><strong>Nom de l'étudiant *</strong></label>
+            <input type="text"
+                   name="etudiant"
+                   value="{{ memoire['etudiant'] or '' }}"
+                   required
+                   style="width:100%; padding:11px; margin-top:6px;">
+        </div>
+
+        <div style="margin-bottom:18px;">
+            <label><strong>Titre du mémoire *</strong></label>
+            <input type="text"
+                   name="titre"
+                   value="{{ memoire['titre'] or '' }}"
+                   required
+                   style="width:100%; padding:11px; margin-top:6px;">
+        </div>
+
+        <div style="margin-bottom:18px;">
+            <label><strong>Directeur *</strong></label>
+            <input type="text"
+                   name="directeur"
+                   value="{{ memoire['directeur'] or '' }}"
+                   required
+                   style="width:100%; padding:11px; margin-top:6px;">
+        </div>
+
+        <div style="margin-bottom:18px;">
+            <label><strong>Codirecteur</strong></label>
+            <input type="text"
+                   name="codirecteur"
+                   value="{{ memoire['codirecteur'] or '' }}"
+                   style="width:100%; padding:11px; margin-top:6px;">
+        </div>
+
+        <div style="margin-bottom:18px;">
+            <label><strong>Année académique *</strong></label>
+            <input type="text"
+                   name="annee"
+                   value="{{ memoire['annee'] or '' }}"
+                   required
+                   style="width:100%; padding:11px; margin-top:6px;">
+        </div>
+
+        <div style="margin-bottom:18px;">
+            <label><strong>Domaine *</strong></label>
+            <input type="text"
+                   name="domaine"
+                   value="{{ memoire['domaine'] or '' }}"
+                   required
+                   style="width:100%; padding:11px; margin-top:6px;">
+        </div>
+
+        <div style="margin-bottom:22px;">
+            <label><strong>Résumé du mémoire</strong></label>
+            <textarea name="resume"
+                      rows="6"
+                      style="width:100%; padding:11px; margin-top:6px;">{{ memoire['resume'] or '' }}</textarea>
+        </div>
+
+        <button type="submit"
+                style="background:#187a43; color:white; border:0; padding:12px 20px; border-radius:5px; cursor:pointer;">
+            Enregistrer les modifications
+        </button>
+
+        <a href="{{ url_for('admin_tableau') }}"
+           style="display:inline-block; margin-left:12px; color:#102c54; text-decoration:none;">
+            Annuler
+        </a>
+
+    </form>
+
+</section>
+
+{% endblock %}

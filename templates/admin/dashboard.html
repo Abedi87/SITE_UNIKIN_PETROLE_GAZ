@@ -1,0 +1,335 @@
+
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord administrateur | UNIKIN{% endblock %}
+
+{% block content %}
+
+<section class="container" style="padding:35px 0;">
+
+    <h1>Tableau de bord administrateur</h1>
+
+    <p>
+        Gestion des ressources académiques, du corps professoral
+        et des actualités scientifiques de la Faculté.
+    </p>
+
+    <!-- MESSAGES DE CONFIRMATION -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div style="background:#e8f5e9; color:#1b5e20;
+                    padding:12px; margin:15px 0; border-radius:6px;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- ESPACE DE GESTION DES PROFESSEURS -->
+    <div style="background:#f3f6f9; border:1px solid #dce4eb;
+        padding:22px; border-radius:8px; margin:25px 0;">
+
+        <h2 style="color:#102c54; margin-top:0;">
+            Corps professoral et scientifique
+        </h2>
+
+        <p style="color:#52677f; line-height:1.6;">
+            Gérez les profils des enseignants, chercheurs et membres
+            du personnel scientifique de la Faculté de Pétrole et Gaz.
+        </p>
+
+        <a href="{{ url_for('admin_professeurs') }}"
+           style="display:inline-block; background:#102c54;
+           color:white; padding:12px 18px; text-decoration:none;
+           border-radius:5px; margin-top:8px;">
+            Gérer le corps professoral
+        </a>
+
+        <a href="{{ url_for('ajouter_professeur') }}"
+           style="display:inline-block; background:#bd8b18;
+           color:white; padding:12px 18px; text-decoration:none;
+           border-radius:5px; margin-top:8px; margin-left:8px;">
+            + Ajouter un professeur
+        </a>
+
+    </div>
+
+
+    <!-- ESPACE DE GESTION DES ACTUALITES -->
+    <div style="background:#f3f6f9; border:1px solid #dce4eb;
+        padding:22px; border-radius:8px; margin:25px 0;">
+
+        <h2 style="color:#102c54; margin-top:0;">
+            Actualités et annonces scientifiques
+        </h2>
+
+        <p style="color:#52677f; line-height:1.6;">
+            Publiez et gérez les informations scientifiques,
+            les conférences, les séminaires, les colloques,
+            les événements et les annonces officielles du département.
+        </p>
+
+        <a href="{{ url_for('admin_actualites') }}"
+           style="display:inline-block; background:#102c54;
+           color:white; padding:12px 18px; text-decoration:none;
+           border-radius:5px; margin-top:8px;">
+            Gérer les actualités
+        </a>
+
+        <a href="{{ url_for('ajouter_actualite') }}"
+           style="display:inline-block; background:#bd8b18;
+           color:white; padding:12px 18px; text-decoration:none;
+           border-radius:5px; margin-top:8px; margin-left:8px;">
+            + Ajouter une actualité
+        </a>
+
+    </div>
+
+
+    <hr style="border:0; border-top:1px solid #ddd; margin:30px 0;">
+
+
+    <!-- BIBLIOTHEQUE NUMERIQUE -->
+    <h2>Bibliothèque numérique des mémoires</h2>
+
+    <p>
+        Gestion des mémoires universitaires : ajout, validation et publication.
+    </p>
+
+    <!-- AJOUT D'UN MEMOIRE -->
+    <div style="margin:25px 0;">
+
+        <a href="{{ url_for('ajouter_memoire') }}"
+           style="background:#102c54; color:white;
+           padding:12px 18px; text-decoration:none;
+           border-radius:5px;">
+            + Ajouter un mémoire
+        </a>
+
+    </div>
+
+
+    <h2>Liste des mémoires</h2>
+
+    <div style="overflow-x:auto;">
+
+        <table style="width:100%; border-collapse:collapse;
+            margin-top:20px;">
+
+            <thead>
+                <tr style="background:#102c54; color:white;">
+
+                    <th style="padding:12px;">Titre</th>
+                    <th style="padding:12px;">Étudiant</th>
+                    <th style="padding:12px;">Année</th>
+                    <th style="padding:12px;">Validation</th>
+                    <th style="padding:12px;">Publication</th>
+                    <th style="padding:12px;">Actions</th>
+
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for memoire in memoires %}
+
+                <tr style="border-bottom:1px solid #ddd;">
+
+                    <td style="padding:12px;">
+                        {{ memoire['titre'] }}
+                    </td>
+
+                    <td style="padding:12px;">
+                        {{ memoire['etudiant'] }}
+                    </td>
+
+                    <td style="padding:12px;">
+                        {{ memoire['annee'] }}
+                    </td>
+
+                    <!-- STATUT DE VALIDATION -->
+                    <td style="padding:12px;">
+
+                        {% if memoire['valide'] %}
+
+                            <span style="color:green; font-weight:bold;">
+                                Validé
+                            </span>
+
+                        {% else %}
+
+                            <span style="color:#c77700; font-weight:bold;">
+                                En attente
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- STATUT DE PUBLICATION -->
+                    <td style="padding:12px;">
+
+                        {% if memoire['publie'] %}
+
+                            <span style="color:green; font-weight:bold;">
+                                Publié
+                            </span>
+
+                        {% else %}
+
+                            <span style="color:#c77700; font-weight:bold;">
+                                Non publié
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- ACTIONS ADMINISTRATEUR -->
+                    <td style="padding:12px; min-width:170px;">
+
+                        <!-- CONSULTER LE PDF -->
+                        <a href="{{ url_for('consulter_memoire', memoire_id=memoire['id']) }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           style="display:inline-block; background:#102c54;
+                           color:white; text-decoration:none;
+                           padding:8px 12px; border-radius:4px;
+                           margin-bottom:8px;">
+                            Consulter le PDF
+                        </a>
+
+                        <br>
+
+                        <!-- MODIFIER LE MEMOIRE -->
+                        <a href="{{ url_for('modifier_memoire', memoire_id=memoire['id']) }}"
+                           style="display:inline-block; background:#52677f;
+                           color:white; text-decoration:none;
+                           padding:8px 12px; border-radius:4px;
+                           margin-top:5px; margin-bottom:8px;">
+                            Modifier
+                        </a>
+
+                        <br>
+
+                        <!-- VALIDATION -->
+                        {% if not memoire['valide'] %}
+
+                            <form method="POST"
+                                  action="{{ url_for('valider_memoire', memoire_id=memoire['id']) }}"
+                                  style="margin-top:8px;">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token }}">
+
+                                <button type="submit"
+                                        style="background:#187a43;
+                                        color:white; border:0;
+                                        padding:8px 12px;
+                                        border-radius:4px;
+                                        cursor:pointer;">
+                                    Valider
+                                </button>
+
+                            </form>
+
+                        <!-- PUBLICATION -->
+                        {% elif not memoire['publie'] %}
+
+                            <form method="POST"
+                                  action="{{ url_for('publier_memoire', memoire_id=memoire['id']) }}"
+                                  style="margin-top:8px;">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token }}">
+
+                                <button type="submit"
+                                        style="background:#bd8b18;
+                                        color:white; border:0;
+                                        padding:8px 12px;
+                                        border-radius:4px;
+                                        cursor:pointer;">
+                                    Publier
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <span style="color:green; font-weight:bold;">
+                                En ligne
+                            </span>
+
+                        {% endif %}
+
+
+                        <!-- SUPPRESSION DU MEMOIRE -->
+                        <form method="POST"
+                              action="{{ url_for('supprimer_memoire', memoire_id=memoire['id']) }}"
+                              onsubmit="return confirm('ATTENTION ! Voulez-vous vraiment supprimer définitivement ce mémoire et son fichier PDF ? Cette opération est irréversible.');"
+                              style="margin-top:12px;">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token }}">
+
+                            <button type="submit"
+                                    style="background:#a52a2a;
+                                    color:white; border:0;
+                                    padding:8px 12px;
+                                    border-radius:4px;
+                                    cursor:pointer;">
+                                Supprimer
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6"
+                        style="padding:20px; text-align:center;">
+                        Aucun mémoire enregistré pour le moment.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- DECONNEXION -->
+    <form method="POST"
+          action="{{ url_for('admin_deconnexion') }}"
+          style="margin-top:30px;">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <button type="submit"
+                style="background:#a52a2a; color:white;
+                border:0; padding:10px 16px;
+                border-radius:5px; cursor:pointer;">
+            Se déconnecter
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

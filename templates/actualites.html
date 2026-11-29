@@ -1,0 +1,125 @@
+
+{% extends "base.html" %}
+
+{% block title %}Actualités et annonces scientifiques | UNIKIN{% endblock %}
+
+{% block content %}
+
+<section class="container" style="padding:45px 0;">
+
+    <div style="text-align:center; margin-bottom:40px;">
+
+        <span class="subtitle">VIE SCIENTIFIQUE ET ACADÉMIQUE</span>
+
+        <h1 style="color:#102c54;">
+            Actualités et annonces scientifiques
+        </h1>
+
+        <p style="color:#52677f; line-height:1.8; max-width:750px;
+            margin:15px auto;">
+            Retrouvez les dernières informations, les conférences,
+            les séminaires, les colloques et les événements scientifiques
+            du Département de Génie des Procédés, Raffinage et Pétrochimie.
+        </p>
+
+    </div>
+
+    {% if actualites %}
+
+        <div style="display:grid;
+            grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+            gap:25px;">
+
+            {% for actualite in actualites %}
+
+                <article style="background:white;
+                    border:1px solid #dce4eb;
+                    border-radius:10px;
+                    overflow:hidden;
+                    box-shadow:0 3px 12px rgba(0,0,0,0.06);">
+
+                    {% if actualite['image'] %}
+
+                        <img
+                            src="{{ url_for('static', filename='actualites/' ~ actualite['image']) }}"
+                            alt="Image de l'actualité"
+                            style="width:100%; height:220px;
+                            object-fit:cover;">
+
+                    {% endif %}
+
+                    <div style="padding:22px;">
+
+                        <p style="font-size:13px; color:#718096;">
+                            {{ actualite['date_publication'] or actualite['date_creation'] }}
+                        </p>
+
+                        <h2 style="font-size:21px; color:#102c54;
+                            margin:10px 0;">
+                            {{ actualite['titre'] }}
+                        </h2>
+
+                        <p style="color:#52677f; line-height:1.7;">
+                            {{ actualite['resume'] or actualite['contenu'] }}
+                        </p>
+
+                        <details style="margin-top:15px;">
+
+                            <summary style="color:#245b91;
+                                font-weight:bold; cursor:pointer;">
+                                Lire l'actualité complète
+                            </summary>
+
+                            <div style="margin-top:15px;
+                                color:#43546a; line-height:1.8;
+                                white-space:pre-line;">
+                                {{ actualite['contenu'] }}
+                            </div>
+
+                        </details>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div style="padding:45px 20px;
+            text-align:center;
+            background:#f3f6f9;
+            border-radius:10px;">
+
+            <h2 style="color:#102c54;">
+                Aucune actualité disponible pour le moment
+            </h2>
+
+            <p style="color:#52677f; line-height:1.7;">
+                Les actualités et annonces scientifiques du département
+                seront publiées prochainement.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <div style="text-align:center; margin-top:40px;">
+
+        <a href="{{ url_for('accueil') }}"
+           style="display:inline-block;
+           background:#102c54;
+           color:white;
+           padding:12px 22px;
+           text-decoration:none;
+           border-radius:5px;">
+            Retour à l'accueil
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

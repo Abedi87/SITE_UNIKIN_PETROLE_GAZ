@@ -1,0 +1,124 @@
+
+{% extends "base.html" %}
+
+{% block title %}Ajouter un professeur{% endblock %}
+
+{% block content %}
+<section class="formulaire-professeur">
+
+    <div class="formulaire-professeur-entete">
+        <h1>Ajouter un membre du corps professoral</h1>
+        <p>Complétez les informations professionnelles du professeur.</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token }}"
+        >
+
+        <div class="champ-professeur">
+            <label for="nom">Nom complet *</label>
+            <input
+                type="text"
+                id="nom"
+                name="nom"
+                placeholder="Ex. : Professeur Jean Dupont"
+                required
+            >
+        </div>
+
+        <div class="champ-professeur">
+            <label for="grade">Grade académique *</label>
+            <select id="grade" name="grade" required>
+                <option value="">Sélectionner un grade</option>
+                <option value="Professeur ordinaire">Professeur ordinaire</option>
+                <option value="Professeur">Professeur</option>
+                <option value="Professeur associé">Professeur associé</option>
+                <option value="Chef de travaux">Chef de travaux</option>
+                <option value="Assistant">Assistant</option>
+                <option value="Chercheur">Chercheur</option>
+                <option value="Autre">Autre</option>
+            </select>
+        </div>
+
+        <div class="champ-professeur">
+            <label for="specialite">Spécialité scientifique</label>
+            <input
+                type="text"
+                id="specialite"
+                name="specialite"
+                placeholder="Ex. : Génie des procédés"
+            >
+        </div>
+
+        <div class="champ-professeur">
+            <label for="fonction">Fonction au sein de la faculté</label>
+            <input
+                type="text"
+                id="fonction"
+                name="fonction"
+                placeholder="Ex. : Doyen, Chef de département..."
+            >
+        </div>
+
+        <div class="champ-professeur">
+            <label for="email">Adresse électronique professionnelle</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Ex. : nom@unikin.ac.cd"
+            >
+        </div>
+
+        <div class="champ-professeur">
+            <label for="biographie">Présentation professionnelle</label>
+            <textarea
+                id="biographie"
+                name="biographie"
+                rows="5"
+                placeholder="Présentez brièvement le parcours et les activités scientifiques du professeur..."
+            ></textarea>
+        </div>
+
+        <div class="champ-professeur">
+            <label for="photo">Photographie du professeur *</label>
+            <input
+                type="file"
+                id="photo"
+                name="photo"
+                accept=".jpg,.jpeg,.png,.webp"
+                required
+            >
+            <small>Formats acceptés : JPG, JPEG, PNG et WEBP. Maximum : 5 Mo.</small>
+        </div>
+
+        <div class="champ-professeur">
+            <label for="ordre_affichage">Ordre d'affichage</label>
+            <input
+                type="number"
+                id="ordre_affichage"
+                name="ordre_affichage"
+                value="0"
+                min="0"
+            >
+            <small>Un nombre plus petit permet d'afficher le profil plus haut dans la galerie.</small>
+        </div>
+
+        <div class="boutons-formulaire-professeur">
+            <button type="submit" class="btn-enregistrer-professeur">
+                Enregistrer le professeur
+            </button>
+
+            <a href="{{ url_for('admin_professeurs') }}" class="btn-retour-professeur">
+                Annuler
+            </a>
+        </div>
+
+    </form>
+
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+.env
+
+admin_config.py
+admin_config_avant_securisation.py
+securiser_admin.py
+
+*.db
+*.db-journal
+
+app_sauvegarde.py
+app_avant_module_professeurs.py
+bibliotheque_sauvegarde.db
+bibliotheque_avant_module_professeurs.db
+
+venv/
+.venv/
+# Dossiers de sauvegarde
+*_SAUVEGARDE*/
+*SAUVEGARDE*
+
+# Fichiers téléversés : transférés séparément vers Render
+static/memoires/*
+static/professeurs/*
+static/actualites/*

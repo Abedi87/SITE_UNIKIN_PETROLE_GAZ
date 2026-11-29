@@ -1,0 +1,88 @@
+
+{% extends "base.html" %}
+
+{% block title %}Ajouter un mémoire | UNIKIN{% endblock %}
+
+{% block content %}
+
+<section class="welcome">
+    <div class="container">
+
+        <h1>Enregistrer un mémoire</h1>
+
+        <p>
+            Bibliothèque numérique — Faculté de Pétrole et Gaz
+        </p>
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              style="max-width: 750px; margin: 30px auto; text-align: left;">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <label for="etudiant">Nom complet de l'étudiant</label>
+            <input type="text" id="etudiant" name="etudiant"
+                   required maxlength="200"
+                   style="width:100%; padding:12px; margin:8px 0 18px;">
+
+            <label for="titre">Titre du mémoire</label>
+            <input type="text" id="titre" name="titre"
+                   required maxlength="500"
+                   style="width:100%; padding:12px; margin:8px 0 18px;">
+
+            <label for="directeur">Directeur du mémoire</label>
+            <input type="text" id="directeur" name="directeur"
+                   maxlength="200"
+                   style="width:100%; padding:12px; margin:8px 0 18px;">
+
+            <label for="codirecteur">Codirecteur (facultatif)</label>
+            <input type="text" id="codirecteur" name="codirecteur"
+                   maxlength="200"
+                   style="width:100%; padding:12px; margin:8px 0 18px;">
+
+            <label for="annee">Année académique ou année de soutenance</label>
+            <input type="text" id="annee" name="annee"
+                   placeholder="Exemple : 2025-2026"
+                   maxlength="20"
+                   style="width:100%; padding:12px; margin:8px 0 18px;">
+
+            <label for="domaine">Domaine de recherche</label>
+            <select id="domaine" name="domaine" required
+                    style="width:100%; padding:12px; margin:8px 0 18px;">
+                <option value="">Choisir un domaine</option>
+                <option value="Génie des procédés">Génie des procédés</option>
+                <option value="Raffinage">Raffinage</option>
+                <option value="Pétrochimie">Pétrochimie</option>
+                <option value="Génie chimique">Génie chimique</option>
+                <option value="Autres">Autres</option>
+            </select>
+
+            <label for="resume">Résumé du mémoire</label>
+            <textarea id="resume" name="resume"
+                      rows="7" maxlength="10000"
+                      style="width:100%; padding:12px; margin:8px 0 18px; box-sizing:border-box;"></textarea>
+
+            <label for="fichier_pdf">Document PDF du mémoire</label>
+            <input type="file" id="fichier_pdf" name="fichier_pdf"
+                   accept=".pdf,application/pdf"
+                   required
+                   style="width:100%; padding:12px; margin:8px 0 25px;">
+
+            <button type="submit"
+                    style="padding:14px 25px; background:#102b50; color:white; border:0; border-radius:6px; cursor:pointer;">
+                Enregistrer le mémoire
+            </button>
+
+            <a href="{{ url_for('admin_tableau') }}"
+               style="margin-left:15px; color:#102b50;">
+                Retour au tableau de bord
+            </a>
+
+        </form>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,196 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Génie des Procédés, Raffinage et Pétrochimie | UNIKIN
+{% endblock %}
+
+{% block content %}
+
+<!-- SECTION PRINCIPALE -->
+<section class="hero">
+
+    <div class="hero-content">
+
+        <span class="tag">UNIVERSITÉ DE KINSHASA</span>
+
+        <h2>
+            GÉNIE DES PROCÉDÉS,<br>
+            RAFFINAGE ET PÉTROCHIMIE
+        </h2>
+
+        <p>
+            Former les ingénieurs et les scientifiques de demain
+            dans les domaines du génie des procédés, du raffinage
+            et de la pétrochimie.
+        </p>
+
+        <a href="{{ url_for('departement') }}" class="btn">
+            Découvrir le département
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- SECTION DE BIENVENUE -->
+<section class="welcome">
+
+    <span class="subtitle">BIENVENUE CHEZ NOUS</span>
+
+    <h2>
+        Un département au cœur de l'innovation industrielle
+    </h2>
+
+    <p>
+        Le Département de Génie des Procédés, Raffinage et Pétrochimie
+        contribue à la formation scientifique et technique dans les
+        domaines de la transformation des hydrocarbures, des procédés
+        industriels et de la valorisation des ressources énergétiques.
+    </p>
+
+</section>
+
+
+<!-- DOMAINES DE SPECIALISATION -->
+<section class="domains">
+
+    <h2>Nos deux domaines de spécialisation</h2>
+
+    <div class="domain-grid">
+
+        <!-- DOMAINE 1 : GENIE DES PROCEDES -->
+        <article class="domain-card">
+
+            <div class="symbol">⚙</div>
+
+            <h3>Génie des procédés</h3>
+
+            <p>
+                Étude, conception, dimensionnement, optimisation
+                et contrôle des procédés industriels, notamment
+                dans les secteurs pétrolier, gazier, chimique
+                et énergétique.
+            </p>
+
+        </article>
+
+
+        <!-- DOMAINE 2 : RAFFINAGE ET PETROCHIMIE -->
+        <article class="domain-card">
+
+            <div class="symbol">⚗</div>
+
+            <h3>Raffinage et pétrochimie</h3>
+
+            <p>
+                Étude des opérations de raffinage du pétrole,
+                de transformation du gaz naturel et de valorisation
+                des hydrocarbures en produits pétroliers
+                et matières premières pétrochimiques.
+            </p>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- RESSOURCES ACADEMIQUES -->
+<section class="ressources-academiques">
+
+    <div class="ressources-intro">
+
+        <span class="subtitle">DÉCOUVRIR NOTRE COMMUNAUTÉ</span>
+
+        <h2>Ressources et communauté académique</h2>
+
+        <p>
+            Découvrez les enseignants et chercheurs de notre département,
+            les travaux scientifiques de nos étudiants ainsi que les
+            dernières informations sur nos activités.
+        </p>
+
+    </div>
+
+    <div class="ressources-grid">
+
+        <!-- CORPS PROFESSORAL -->
+        <article class="ressource-card">
+
+            <div class="ressource-icone">🎓</div>
+
+            <h3>Corps professoral et scientifique</h3>
+
+            <p>
+                Consultez les profils de nos professeurs et chercheurs,
+                leurs grades académiques, leurs spécialités et leurs
+                domaines d'expertise.
+            </p>
+
+            <a href="{{ url_for('liste_professeurs') }}" class="btn-ressource">
+                Découvrir nos professeurs →
+            </a>
+
+        </article>
+
+
+        <!-- BIBLIOTHEQUE DES MEMOIRES -->
+        <article class="ressource-card">
+
+            <div class="ressource-icone">📚</div>
+
+            <h3>Bibliothèque des mémoires</h3>
+
+            <p>
+                Accédez aux mémoires publiés par le département,
+                consultez les travaux scientifiques et découvrez
+                les recherches réalisées par nos étudiants.
+            </p>
+
+            <a href="{{ url_for('recherche') }}" class="btn-ressource">
+                Consulter les mémoires →
+            </a>
+
+        </article>
+
+
+        <!-- ACTUALITES ET ANNONCES SCIENTIFIQUES -->
+        <article class="ressource-card">
+
+            <div class="ressource-icone">📰</div>
+
+            <h3>Actualités et annonces scientifiques</h3>
+
+            <p>
+                Retrouvez les dernières actualités du département,
+                les conférences, les séminaires, les colloques,
+                les événements scientifiques et les annonces officielles.
+            </p>
+
+            <a href="{{ url_for('actualites') }}" class="btn-ressource">
+                Consulter les actualités →
+            </a>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- SECTION MISSION -->
+<section class="mission">
+
+    <h2>Formation – Recherche – Innovation</h2>
+
+    <p>
+        Une formation scientifique orientée vers les défis
+        énergétiques, technologiques et industriels de demain.
+    </p>
+
+</section>
+
+{% endblock %}
