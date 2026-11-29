@@ -72,7 +72,7 @@
             <div style="margin-bottom:20px;">
                 <p><strong>Image actuellement utilisée :</strong></p>
                 <img
-                    src="{{ url_for('static', filename='actualites/' ~ actualite['image']) }}"
+                    src="{{ url_for('fichier_actualite', nom_fichier=actualite['image']) }}"
                     alt="Image actuelle"
                     style="max-width:300px; max-height:200px;
                     object-fit:cover; border-radius:6px;">

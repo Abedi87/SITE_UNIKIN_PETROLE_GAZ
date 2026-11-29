@@ -66,7 +66,7 @@
                     <!-- IMAGE -->
                     {% if actualite['image'] %}
                         <img
-                            src="{{ url_for('static', filename='actualites/' ~ actualite['image']) }}"
+                            src="{{ url_for('fichier_actualite', nom_fichier=actualite['image']) }}"
                             alt="Image de l'actualité"
                             style="width:180px; max-width:100%;
                             height:130px; object-fit:cover;

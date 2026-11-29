@@ -69,18 +69,26 @@ app.secret_key = SECRET_KEY
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATABASE = os.path.join(BASE_DIR, "bibliotheque.db")
+
+# Dossier de stockage permanent sur Render.
+# En local, le dossier du projet est utilisé par défaut.
+DATA_DIR = os.environ.get("DATA_DIR", BASE_DIR)
+
+os.makedirs(DATA_DIR, exist_ok=True)
+
+DATABASE = os.path.join(DATA_DIR, "bibliotheque.db")
 
 DOSSIER_MEMOIRES = os.path.join(
-    BASE_DIR, "static", "memoires"
-)
-DOSSIER_PROFESSEURS = os.path.join(
-    BASE_DIR, "static", "professeurs"
-)
-DOSSIER_ACTUALITES = os.path.join(
-    BASE_DIR, "static", "actualites"
+    DATA_DIR, "memoires"
 )
 
+DOSSIER_PROFESSEURS = os.path.join(
+    DATA_DIR, "professeurs"
+)
+
+DOSSIER_ACTUALITES = os.path.join(
+    DATA_DIR, "actualites"
+)
 
 # ==================================================
 # CONNEXION A LA BASE DE DONNEES
@@ -168,6 +176,34 @@ def initialiser_base():
     os.makedirs(DOSSIER_MEMOIRES, exist_ok=True)
     os.makedirs(DOSSIER_PROFESSEURS, exist_ok=True)
     os.makedirs(DOSSIER_ACTUALITES, exist_ok=True)
+
+
+# ==================================================
+# ACCES AUX FICHIERS DU STOCKAGE PERMANENT
+# ==================================================
+
+@app.route("/fichiers/professeurs/<path:nom_fichier>")
+def fichier_professeur(nom_fichier):
+    return send_from_directory(
+        DOSSIER_PROFESSEURS,
+        nom_fichier
+    )
+
+
+@app.route("/fichiers/actualites/<path:nom_fichier>")
+def fichier_actualite(nom_fichier):
+    return send_from_directory(
+        DOSSIER_ACTUALITES,
+        nom_fichier
+    )
+
+
+# Initialisation de la base au démarrage de l'application.
+# Nécessaire pour le fonctionnement avec Gunicorn sur Render.
+initialiser_base()
+
+
+
 
 # ==================================================
 # PROTECTION CSRF

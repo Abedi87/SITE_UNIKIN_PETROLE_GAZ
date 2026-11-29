@@ -23,4 +23,9 @@ venv/
 # Fichiers téléversés : transférés séparément vers Render
 static/memoires/*
 static/professeurs/*
-static/actualites/*
+static/actualites/*/actualites/*
+/memoires/*
+/professeurs/*
+
+/actualites/*
+/static/actualites/*

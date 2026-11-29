@@ -96,7 +96,7 @@
 
             {% if professeur.photo %}
                 <img
-                    src="{{ url_for('static', filename='professeurs/' ~ professeur.photo) }}"
+                    src="{{ url_for('fichier_professeur', nom_fichier=professeur.photo) }}"
                     alt="Photo de {{ professeur.nom }}"
                     class="photo-professeur-admin"
                 >
