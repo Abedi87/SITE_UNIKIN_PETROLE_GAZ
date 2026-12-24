@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Gérer les coordonnées | Administration UNIKIN{% endblock %}
+
+{% block content %}
+<section class="container" style="max-width:850px; padding:35px 0;">
+    <h1 style="color:#102c54;">Coordonnées du département</h1>
+    <p>Les informations enregistrées ici seront affichées sur la page publique Contact.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div role="status" style="background:#e8f5e9; color:#1b5e20; padding:12px; margin:15px 0; border-radius:6px;">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('admin_coordonnees') }}" style="background:#f3f6f9; border:1px solid #dce4eb; border-radius:8px; padding:24px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div style="margin-bottom:18px;">
+            <label for="telephone" style="display:block; font-weight:600; margin-bottom:7px;">Numéro de téléphone</label>
+            <input id="telephone" name="telephone" type="tel" maxlength="50" value="{{ coordonnees['telephone'] if coordonnees else '' }}" placeholder="Ex. : +243 ..." style="box-sizing:border-box; width:100%; padding:12px; border:1px solid #bdc8d4; border-radius:5px;">
+        </div>
+
+        <div style="margin-bottom:18px;">
+            <label for="email" style="display:block; font-weight:600; margin-bottom:7px;">Adresse e-mail</label>
+            <input id="email" name="email" type="email" maxlength="254" value="{{ coordonnees['email'] if coordonnees else '' }}" placeholder="Ex. : contact@departement.unikin.ac.cd" style="box-sizing:border-box; width:100%; padding:12px; border:1px solid #bdc8d4; border-radius:5px;">
+        </div>
+
+        <div style="margin-bottom:18px;">
+            <label for="adresse" style="display:block; font-weight:600; margin-bottom:7px;">Adresse physique (facultatif)</label>
+            <input id="adresse" name="adresse" type="text" maxlength="300" value="{{ coordonnees['adresse'] if coordonnees else '' }}" placeholder="Adresse du département" style="box-sizing:border-box; width:100%; padding:12px; border:1px solid #bdc8d4; border-radius:5px;">
+        </div>
+
+        <div style="margin-bottom:22px;">
+            <label for="site_web" style="display:block; font-weight:600; margin-bottom:7px;">Site web (facultatif)</label>
+            <input id="site_web" name="site_web" type="url" maxlength="300" value="{{ coordonnees['site_web'] if coordonnees else '' }}" placeholder="https://..." style="box-sizing:border-box; width:100%; padding:12px; border:1px solid #bdc8d4; border-radius:5px;">
+        </div>
+
+        <p style="color:#52677f; font-size:14px;">Renseignez au moins un numéro de téléphone ou une adresse e-mail. Les visiteurs pourront cliquer sur ces coordonnées pour appeler ou envoyer un message.</p>
+
+        <button type="submit" style="background:#102c54; color:white; border:0; padding:12px 20px; border-radius:5px; cursor:pointer;">Enregistrer les coordonnées</button>
+        <a href="{{ url_for('admin_tableau') }}" style="display:inline-block; margin-left:12px; color:#102c54;">Retour au tableau de bord</a>
+    </form>
+</section>
+{% endblock %}

@@ -1,7 +1,7 @@
 
 {% extends "base.html" %}
 
-{% block title %}Tableau de bord administrateur | UNIKIN{% endblock %}
+{% block title %}Tableau de bord administrateur | Université de Kinshasa{% endblock %}
 
 {% block content %}
 
@@ -25,6 +25,30 @@
             {% endfor %}
         {% endif %}
     {% endwith %}
+
+
+    <!-- ESPACE DE GESTION DES COORDONNEES -->
+    <div style="background:#f3f6f9; border:1px solid #dce4eb;
+        padding:22px; border-radius:8px; margin:25px 0;">
+
+        <h2 style="color:#102c54; margin-top:0;">
+            Coordonnées et contact du département
+        </h2>
+
+        <p style="color:#52677f; line-height:1.6;">
+            Ajoutez ou modifiez le numéro de téléphone, l'adresse e-mail,
+            l'adresse physique et le site web affichés aux visiteurs sur
+            la page publique Contact.
+        </p>
+
+        <a href="{{ url_for('admin_coordonnees') }}"
+           style="display:inline-block; background:#102c54;
+           color:white; padding:12px 18px; text-decoration:none;
+           border-radius:5px; margin-top:8px;">
+            Gérer les coordonnées
+        </a>
+
+    </div>
 
 
     <!-- ESPACE DE GESTION DES PROFESSEURS -->
@@ -52,6 +76,37 @@
            color:white; padding:12px 18px; text-decoration:none;
            border-radius:5px; margin-top:8px; margin-left:8px;">
             + Ajouter un professeur
+        </a>
+
+    </div>
+
+
+    <!-- ESPACE DE GESTION DE L'HISTORIQUE -->
+    <div style="background:#f3f6f9; border:1px solid #dce4eb;
+        padding:22px; border-radius:8px; margin:25px 0;">
+
+        <h2 style="color:#102c54; margin-top:0;">
+            Historique des chefs de département
+        </h2>
+
+        <p style="color:#52677f; line-height:1.6;">
+            Constituez la mémoire institutionnelle en enregistrant les noms,
+            les périodes de mandat, les photographies et les parcours des
+            anciens chefs de département.
+        </p>
+
+        <a href="{{ url_for('admin_historique') }}"
+           style="display:inline-block; background:#102c54;
+           color:white; padding:12px 18px; text-decoration:none;
+           border-radius:5px; margin-top:8px;">
+            Gérer l'historique
+        </a>
+
+        <a href="{{ url_for('ajouter_chef_departement') }}"
+           style="display:inline-block; background:#bd8b18;
+           color:white; padding:12px 18px; text-decoration:none;
+           border-radius:5px; margin-top:8px; margin-left:8px;">
+            + Ajouter un ancien chef
         </a>
 
     </div>

@@ -29,3 +29,7 @@ static/actualites/*/actualites/*
 
 /actualites/*
 /static/actualites/*
+
+# Photographies historiques stockées dans DATA_DIR
+/historique/*
+*.rar

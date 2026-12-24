@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Modifier une entrée historique{% endblock %}
+
+{% block content %}
+<section class="formulaire-professeur formulaire-historique">
+    <div class="formulaire-professeur-entete">
+        <h1>Modifier les informations historiques</h1>
+        <p>Actualisez les informations de cet ancien chef de département.</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="champ-professeur">
+            <label for="nom">Nom complet *</label>
+            <input type="text" id="nom" name="nom" required maxlength="180"
+                   value="{{ chef.nom }}">
+        </div>
+
+        <div class="champ-professeur">
+            <label for="periode">Période du mandat *</label>
+            <input type="text" id="periode" name="periode" required maxlength="80"
+                   value="{{ chef.periode }}">
+        </div>
+
+        <div class="champ-professeur">
+            <label for="biographie">Biographie ou note historique</label>
+            <textarea id="biographie" name="biographie" rows="5">{{ chef.biographie or '' }}</textarea>
+        </div>
+
+        <div class="champ-professeur">
+            <label>Photographie actuelle</label>
+            {% if chef.photo %}
+                <img class="photo-professeur-admin"
+                     src="{{ url_for('fichier_historique', nom_fichier=chef.photo) }}"
+                     alt="Portrait de {{ chef.nom }}">
+            {% else %}
+                <p>Aucune photographie enregistrée.</p>
+            {% endif %}
+        </div>
+
+        <div class="champ-professeur">
+            <label for="photo">Remplacer la photographie</label>
+            <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp">
+            <small>Laissez vide pour conserver la photo actuelle. Maximum 5 Mo.</small>
+        </div>
+
+        <div class="champ-professeur">
+            <label for="ordre_affichage">Ordre chronologique</label>
+            <input type="number" id="ordre_affichage" name="ordre_affichage"
+                   value="{{ chef.ordre_affichage }}" min="0">
+        </div>
+
+        <div class="boutons-formulaire-professeur">
+            <button type="submit" class="btn-enregistrer-professeur">Enregistrer les modifications</button>
+            <a href="{{ url_for('admin_historique') }}" class="btn-retour-professeur">Annuler</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

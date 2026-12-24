@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}UNIKIN - Génie des Procédés{% endblock %}</title>
+    <title>{% block title %}Université de Kinshasa | Faculté de Pétrole, Gaz et Énergies Renouvelables{% endblock %}</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
@@ -14,18 +14,15 @@
 
     <header class="site-header">
 
-        <div class="site-brand">
-            <div class="site-logo">UNIKIN</div>
-
-            <div>
-                <strong>UNIVERSITÉ DE KINSHASA</strong>
-                <p>FACULTÉ DE PÉTROLE ET GAZ</p>
-            </div>
-        </div>
+        <a class="site-brand" href="{{ url_for('accueil') }}" aria-label="Accueil de l'Université de Kinshasa">
+            <span class="site-brand-universite">UNIVERSITÉ DE KINSHASA</span>
+            <span class="site-brand-faculte">FACULTÉ DE PÉTROLE, GAZ ET ÉNERGIES RENOUVELABLES</span>
+        </a>
 
         <nav class="site-nav">
             <a href="{{ url_for('accueil') }}">Accueil</a>
             <a href="{{ url_for('departement') }}">Département</a>
+            <a href="{{ url_for('historique') }}">Historique</a>
             <a href="{{ url_for('formations') }}">Formations</a>
             <a href="{{ url_for('liste_professeurs') }}">Corps professoral</a>
             <a href="{{ url_for('recherche') }}">Recherche</a>
@@ -44,14 +41,14 @@
 
         <h3>UNIVERSITÉ DE KINSHASA</h3>
 
-        <p>Faculté de Pétrole et Gaz</p>
+        <p>Faculté de Pétrole, Gaz et Énergies Renouvelables</p>
 
         <p>
             Département de Génie des Procédés,
             Raffinage et Pétrochimie
         </p>
 
-        <p>© 2026 — Portail académique en projet</p>
+        <p>© 2026 — Portail académique</p>
 
         <p style="margin-top: 20px;">
             <a href="{{ url_for('admin_connexion') }}"

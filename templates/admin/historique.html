@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion de l'historique du département{% endblock %}
+
+{% block content %}
+<section class="admin-historique">
+    <div class="admin-historique-entete">
+        <div>
+            <h1>Historique des chefs de département</h1>
+            <p>Ajoutez et gérez les responsables successifs du département.</p>
+        </div>
+        <a href="{{ url_for('ajouter_chef_departement') }}" class="btn-historique">
+            + Ajouter un ancien chef
+        </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for categorie, message in messages %}
+                <div class="message-professeur {{ categorie }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if chefs %}
+    <div class="table-professeurs">
+        <table>
+            <thead>
+                <tr>
+                    <th>Photo</th>
+                    <th>Nom</th>
+                    <th>Période du mandat</th>
+                    <th>Ordre chronologique</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for chef in chefs %}
+                <tr>
+                    <td>
+                        {% if chef.photo %}
+                            <img class="photo-professeur-admin"
+                                 src="{{ url_for('fichier_historique', nom_fichier=chef.photo) }}"
+                                 alt="Portrait de {{ chef.nom }}">
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>{{ chef.nom }}</td>
+                    <td>{{ chef.periode }}</td>
+                    <td>{{ chef.ordre_affichage }}</td>
+                    <td class="actions-professeur">
+                        <a class="btn-modifier-professeur"
+                           href="{{ url_for('modifier_chef_departement', chef_id=chef.id) }}">Modifier</a>
+                        <form method="POST"
+                              action="{{ url_for('supprimer_chef_departement', chef_id=chef.id) }}"
+                              onsubmit="return confirm('Confirmer la suppression de cette entrée historique ?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="btn-supprimer-professeur" type="submit">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="historique-vide">
+        <h2>Aucun ancien chef enregistré</h2>
+        <p>Ajoutez le premier responsable pour commencer la chronologie historique.</p>
+    </div>
+    {% endif %}
+    <p class="historique-retour"><a href="{{ url_for('admin_tableau') }}">← Retour au tableau de bord</a></p>
+</section>
+{% endblock %}

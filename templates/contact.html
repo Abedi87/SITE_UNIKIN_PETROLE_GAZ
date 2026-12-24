@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Contact | Université de Kinshasa{% endblock %}
+
+{% block content %}
+<section class="historique-hero">
+    <div class="historique-hero-contenu">
+        <span class="historique-surtitre">INFORMATIONS INSTITUTIONNELLES</span>
+        <h1>Contact</h1>
+        <p>
+            Pour toute demande concernant les formations, les activités
+            scientifiques ou les services du Département de Génie des
+            Procédés, Raffinage et Pétrochimie, vous pouvez contacter
+            directement son administration à l'aide des coordonnées ci-dessous.
+        </p>
+    </div>
+</section>
+
+<section class="historique-contenu">
+    <div style="max-width:850px; margin:0 auto;">
+        <h2 style="color:#102c54;">Administration du département</h2>
+
+        {% if coordonnees and (coordonnees['telephone'] or coordonnees['email'] or coordonnees['adresse'] or coordonnees['site_web']) %}
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; margin-top:22px;">
+
+                {% if coordonnees['telephone'] %}
+                <div style="background:#f3f6f9; border:1px solid #dce4eb; border-radius:8px; padding:20px;">
+                    <h3 style="color:#102c54; margin-top:0;">Téléphone</h3>
+                    <p style="margin-bottom:0;"><a href="tel:{{ telephone_lien }}">{{ coordonnees['telephone'] }}</a></p>
+                </div>
+                {% endif %}
+
+                {% if coordonnees['email'] %}
+                <div style="background:#f3f6f9; border:1px solid #dce4eb; border-radius:8px; padding:20px;">
+                    <h3 style="color:#102c54; margin-top:0;">Adresse e-mail</h3>
+                    <p style="margin-bottom:0;"><a href="mailto:{{ coordonnees['email'] }}">{{ coordonnees['email'] }}</a></p>
+                </div>
+                {% endif %}
+
+                {% if coordonnees['adresse'] %}
+                <div style="background:#f3f6f9; border:1px solid #dce4eb; border-radius:8px; padding:20px;">
+                    <h3 style="color:#102c54; margin-top:0;">Adresse</h3>
+                    <p style="margin-bottom:0;">{{ coordonnees['adresse'] }}</p>
+                </div>
+                {% endif %}
+
+                {% if coordonnees['site_web'] %}
+                <div style="background:#f3f6f9; border:1px solid #dce4eb; border-radius:8px; padding:20px;">
+                    <h3 style="color:#102c54; margin-top:0;">Site web</h3>
+                    <p style="margin-bottom:0;"><a href="{{ coordonnees['site_web'] }}" target="_blank" rel="noopener noreferrer">{{ coordonnees['site_web'] }}</a></p>
+                </div>
+                {% endif %}
+
+            </div>
+        {% else %}
+            <div class="historique-vide">
+                <p>Les coordonnées officielles du département seront publiées ici dès leur enregistrement par l'administration du site.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

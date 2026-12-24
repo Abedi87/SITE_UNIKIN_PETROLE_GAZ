@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Historique du département | Université de Kinshasa{% endblock %}
+
+{% block content %}
+<section class="historique-hero">
+    <div class="historique-hero-contenu">
+        <span class="historique-surtitre">MÉMOIRE INSTITUTIONNELLE</span>
+        <h1>Historique du département</h1>
+        <p>
+            Cette rubrique conserve la mémoire des personnes qui ont
+            assuré la responsabilité de chef du Département de Génie des
+            Procédés, Raffinage et Pétrochimie.
+        </p>
+    </div>
+</section>
+
+<section class="historique-contenu">
+    <div class="historique-introduction">
+        <span>TRANSMISSION ET CONTINUITÉ</span>
+        <h2>Les chefs de département successifs</h2>
+        <p>
+            Les informations présentées ci-dessous sont celles enregistrées
+            par l'administration du département. Elles peuvent être enrichies
+            au fil du temps avec les périodes de mandat, les photographies
+            et les parcours de chaque responsable.
+        </p>
+    </div>
+
+    {% if chefs %}
+        <div class="historique-liste">
+            {% for chef in chefs %}
+            <article class="historique-carte">
+                <div class="historique-photo">
+                    {% if chef.photo %}
+                        <img src="{{ url_for('fichier_historique', nom_fichier=chef.photo) }}"
+                             alt="Portrait de {{ chef.nom }}">
+                    {% else %}
+                        <span>{{ chef.nom[:1]|upper }}</span>
+                    {% endif %}
+                </div>
+                <div class="historique-informations">
+                    <span class="historique-periode">{{ chef.periode }}</span>
+                    <h3>{{ chef.nom }}</h3>
+                    <p class="historique-fonction">Chef du département</p>
+                    {% if chef.biographie %}
+                        <p class="historique-biographie">{{ chef.biographie }}</p>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="historique-vide">
+            <div class="historique-vide-icone">🏛️</div>
+            <h3>Les archives historiques seront bientôt enrichies</h3>
+            <p>
+                Les noms et les périodes de mandat des anciens chefs de
+                département seront publiés ici après leur validation
+                par l'administration.
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

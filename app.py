@@ -90,6 +90,10 @@ DOSSIER_ACTUALITES = os.path.join(
     DATA_DIR, "actualites"
 )
 
+DOSSIER_HISTORIQUE = os.path.join(
+    DATA_DIR, "historique"
+)
+
 # ==================================================
 # CONNEXION A LA BASE DE DONNEES
 # ==================================================
@@ -166,6 +170,22 @@ def initialiser_base():
         )
     """)
 
+    # ==========================================
+    # HISTORIQUE DES CHEFS DE DEPARTEMENT
+    # ==========================================
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS chefs_departement (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nom TEXT NOT NULL,
+            periode TEXT NOT NULL,
+            biographie TEXT,
+            photo TEXT,
+            ordre_affichage INTEGER DEFAULT 0,
+            date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
     conn.commit()
     conn.close()
 
@@ -176,6 +196,36 @@ def initialiser_base():
     os.makedirs(DOSSIER_MEMOIRES, exist_ok=True)
     os.makedirs(DOSSIER_PROFESSEURS, exist_ok=True)
     os.makedirs(DOSSIER_ACTUALITES, exist_ok=True)
+    os.makedirs(DOSSIER_HISTORIQUE, exist_ok=True)
+
+
+def initialiser_coordonnees():
+    """Crée la fiche unique de contact sans effacer les coordonnées existantes."""
+    conn = get_db()
+    try:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS coordonnees (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                adresse TEXT NOT NULL DEFAULT '',
+                telephone TEXT NOT NULL DEFAULT '',
+                email TEXT NOT NULL DEFAULT '',
+                site_web TEXT NOT NULL DEFAULT '',
+                date_modification TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        conn.execute("""
+            INSERT OR IGNORE INTO coordonnees
+                (id, adresse, telephone, email, site_web, date_modification)
+            VALUES (1, '', '', '', '', datetime('now', 'localtime'))
+        """)
+        conn.commit()
+    finally:
+        conn.close()
+
+
+# L'initialisation est également exécutée avec Gunicorn sur Render.
+# CREATE IF NOT EXISTS et INSERT OR IGNORE préservent les données déjà saisies.
+initialiser_coordonnees()
 
 
 # ==================================================
@@ -194,6 +244,14 @@ def fichier_professeur(nom_fichier):
 def fichier_actualite(nom_fichier):
     return send_from_directory(
         DOSSIER_ACTUALITES,
+        nom_fichier
+    )
+
+
+@app.route("/fichiers/historique/<path:nom_fichier>")
+def fichier_historique(nom_fichier):
+    return send_from_directory(
+        DOSSIER_HISTORIQUE,
         nom_fichier
     )
 
@@ -261,6 +319,25 @@ def accueil():
 @app.route("/departement")
 def departement():
     return render_template("departement.html")
+
+
+# ==================================================
+# HISTORIQUE DU DEPARTEMENT
+# ==================================================
+
+@app.route("/historique")
+def historique():
+    conn = get_db()
+    try:
+        chefs = conn.execute("""
+            SELECT *
+            FROM chefs_departement
+            ORDER BY ordre_affichage ASC, id ASC
+        """).fetchall()
+    finally:
+        conn.close()
+
+    return render_template("historique.html", chefs=chefs)
 
 
 # ==================================================
@@ -390,7 +467,26 @@ def actualites():
 
 @app.route("/contact")
 def contact():
-    return render_template("contact.html")
+
+    conn = get_db()
+    try:
+        coordonnees = conn.execute(
+            "SELECT * FROM coordonnees WHERE id = 1"
+        ).fetchone()
+    finally:
+        conn.close()
+
+    telephone = coordonnees["telephone"] if coordonnees else ""
+    telephone_lien = "".join(
+        caractere for caractere in telephone
+        if caractere.isdigit() or caractere == "+"
+    )
+
+    return render_template(
+        "contact.html",
+        coordonnees=coordonnees,
+        telephone_lien=telephone_lien
+    )
 
 
 # ==================================================
@@ -431,6 +527,97 @@ def admin_connexion():
 
     return render_template(
         "admin/login.html",
+        csrf_token=generer_csrf()
+    )
+
+
+# ==================================================
+# GESTION DES COORDONNEES DU DEPARTEMENT
+# ==================================================
+
+@app.route("/admin/coordonnees", methods=["GET", "POST"])
+@administrateur_requis
+def admin_coordonnees():
+
+    if request.method == "POST":
+        verifier_csrf()
+
+        adresse = request.form.get("adresse", "").strip()
+        telephone = request.form.get("telephone", "").strip()
+        email = request.form.get("email", "").strip()
+        site_web = request.form.get("site_web", "").strip()
+
+        if not telephone and not email:
+            flash("Veuillez renseigner au moins un numéro de téléphone ou une adresse e-mail.")
+            return redirect(url_for("admin_coordonnees"))
+
+        if (
+            len(adresse) > 300
+            or len(telephone) > 50
+            or len(email) > 254
+            or len(site_web) > 300
+        ):
+            flash("Un des champs dépasse la longueur autorisée.")
+            return redirect(url_for("admin_coordonnees"))
+
+        if email:
+            partie_locale, separateur, domaine = email.partition("@")
+            if (
+                not separateur
+                or not partie_locale
+                or "." not in domaine
+                or domaine.startswith(".")
+                or domaine.endswith(".")
+            ):
+                flash("Veuillez saisir une adresse e-mail valide.")
+                return redirect(url_for("admin_coordonnees"))
+
+        if site_web and not site_web.lower().startswith(("https://", "http://")):
+            flash("L'adresse du site web doit commencer par https:// ou http://.")
+            return redirect(url_for("admin_coordonnees"))
+
+        conn = get_db()
+        try:
+            conn.execute("""
+                UPDATE coordonnees
+                SET adresse = ?,
+                    telephone = ?,
+                    email = ?,
+                    site_web = ?,
+                    date_modification = datetime('now', 'localtime')
+                WHERE id = 1
+            """, (adresse, telephone, email, site_web))
+
+            if conn.total_changes == 0:
+                conn.execute("""
+                    INSERT INTO coordonnees
+                        (id, adresse, telephone, email, site_web, date_modification)
+                    VALUES (1, ?, ?, ?, ?, datetime('now', 'localtime'))
+                """, (adresse, telephone, email, site_web))
+
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            app.logger.exception("Erreur lors de la mise à jour des coordonnées.")
+            flash("Une erreur est survenue lors de l'enregistrement des coordonnées.")
+            return redirect(url_for("admin_coordonnees"))
+        finally:
+            conn.close()
+
+        flash("Les coordonnées du département ont été mises à jour.")
+        return redirect(url_for("admin_coordonnees"))
+
+    conn = get_db()
+    try:
+        coordonnees = conn.execute(
+            "SELECT * FROM coordonnees WHERE id = 1"
+        ).fetchone()
+    finally:
+        conn.close()
+
+    return render_template(
+        "admin/contact.html",
+        coordonnees=coordonnees,
         csrf_token=generer_csrf()
     )
 
@@ -1725,6 +1912,247 @@ def supprimer_professeur(professeur_id):
 
     flash("Le professeur a été supprimé.", "success")
     return redirect(url_for("admin_professeurs"))
+
+
+# ==================================================
+# ADMINISTRATION - HISTORIQUE DES CHEFS DE DEPARTEMENT
+# ==================================================
+
+@app.route("/admin/historique")
+@administrateur_requis
+def admin_historique():
+    conn = get_db()
+    try:
+        chefs = conn.execute("""
+            SELECT *
+            FROM chefs_departement
+            ORDER BY ordre_affichage ASC, id ASC
+        """).fetchall()
+    finally:
+        conn.close()
+
+    return render_template(
+        "admin/historique.html",
+        chefs=chefs,
+        csrf_token=generer_csrf()
+    )
+
+
+def _enregistrer_photo_historique(fichier):
+    """Valide et enregistre une photographie de chef de département."""
+    extension = os.path.splitext(
+        secure_filename(fichier.filename)
+    )[1].lower()
+
+    extensions_autorisees = {".jpg", ".jpeg", ".png", ".webp"}
+    if extension not in extensions_autorisees:
+        raise ValueError("Format de photo non autorisé.")
+
+    contenu = fichier.read(5 * 1024 * 1024 + 1)
+    signatures = {
+        ".jpg": (b"\xff\xd8\xff",),
+        ".jpeg": (b"\xff\xd8\xff",),
+        ".png": (b"\x89PNG\r\n\x1a\n",),
+        ".webp": (b"RIFF",)
+    }
+    signature_valide = any(
+        contenu.startswith(signature)
+        for signature in signatures[extension]
+    )
+
+    if (
+        not signature_valide
+        or len(contenu) > 5 * 1024 * 1024
+        or (extension == ".webp" and contenu[8:12] != b"WEBP")
+    ):
+        raise ValueError("Photo invalide ou dépassant 5 Mo.")
+
+    nom_photo = uuid.uuid4().hex + extension
+    chemin_photo = os.path.join(DOSSIER_HISTORIQUE, nom_photo)
+    with open(chemin_photo, "wb") as photo:
+        photo.write(contenu)
+    return nom_photo, chemin_photo
+
+
+@app.route("/admin/historique/ajouter", methods=["GET", "POST"])
+@administrateur_requis
+def ajouter_chef_departement():
+    if request.method == "POST":
+        verifier_csrf()
+
+        nom = request.form.get("nom", "").strip()
+        periode = request.form.get("periode", "").strip()
+        biographie = request.form.get("biographie", "").strip()
+
+        try:
+            ordre = int(request.form.get("ordre_affichage", "0"))
+        except ValueError:
+            ordre = 0
+
+        if not nom or not periode:
+            flash("Le nom et la période du mandat sont obligatoires.", "error")
+            return redirect(url_for("ajouter_chef_departement"))
+
+        fichier = request.files.get("photo")
+        nom_photo = None
+        chemin_photo = None
+
+        if fichier and fichier.filename:
+            try:
+                nom_photo, chemin_photo = _enregistrer_photo_historique(fichier)
+            except ValueError as erreur:
+                flash(str(erreur), "error")
+                return redirect(url_for("ajouter_chef_departement"))
+
+        try:
+            conn = get_db()
+            try:
+                conn.execute("""
+                    INSERT INTO chefs_departement
+                    (nom, periode, biographie, photo, ordre_affichage)
+                    VALUES (?, ?, ?, ?, ?)
+                """, (nom, periode, biographie, nom_photo, ordre))
+                conn.commit()
+            finally:
+                conn.close()
+        except Exception:
+            if chemin_photo and os.path.isfile(chemin_photo):
+                os.remove(chemin_photo)
+            raise
+
+        flash("Le chef de département a été ajouté à l'historique.", "success")
+        return redirect(url_for("admin_historique"))
+
+    return render_template(
+        "admin/ajouter_chef_historique.html",
+        csrf_token=generer_csrf()
+    )
+
+
+@app.route(
+    "/admin/historique/<int:chef_id>/modifier",
+    methods=["GET", "POST"]
+)
+@administrateur_requis
+def modifier_chef_departement(chef_id):
+    conn = get_db()
+    try:
+        chef = conn.execute(
+            "SELECT * FROM chefs_departement WHERE id = ?",
+            (chef_id,)
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if chef is None:
+        abort(404)
+
+    if request.method == "POST":
+        verifier_csrf()
+
+        nom = request.form.get("nom", "").strip()
+        periode = request.form.get("periode", "").strip()
+        biographie = request.form.get("biographie", "").strip()
+
+        try:
+            ordre = int(request.form.get("ordre_affichage", "0"))
+        except ValueError:
+            ordre = 0
+
+        if not nom or not periode:
+            flash("Le nom et la période du mandat sont obligatoires.", "error")
+            return redirect(
+                url_for("modifier_chef_departement", chef_id=chef_id)
+            )
+
+        fichier = request.files.get("photo")
+        nouvelle_photo = None
+        nouveau_chemin = None
+
+        if fichier and fichier.filename:
+            try:
+                nouvelle_photo, nouveau_chemin = _enregistrer_photo_historique(fichier)
+            except ValueError as erreur:
+                flash(str(erreur), "error")
+                return redirect(
+                    url_for("modifier_chef_departement", chef_id=chef_id)
+                )
+
+        try:
+            conn = get_db()
+            try:
+                if nouvelle_photo:
+                    conn.execute("""
+                        UPDATE chefs_departement
+                        SET nom=?, periode=?, biographie=?, photo=?, ordre_affichage=?
+                        WHERE id=?
+                    """, (
+                        nom, periode, biographie, nouvelle_photo,
+                        ordre, chef_id
+                    ))
+                else:
+                    conn.execute("""
+                        UPDATE chefs_departement
+                        SET nom=?, periode=?, biographie=?, ordre_affichage=?
+                        WHERE id=?
+                    """, (nom, periode, biographie, ordre, chef_id))
+                conn.commit()
+            finally:
+                conn.close()
+        except Exception:
+            if nouveau_chemin and os.path.isfile(nouveau_chemin):
+                os.remove(nouveau_chemin)
+            raise
+
+        if nouvelle_photo and chef["photo"]:
+            ancien_nom = os.path.basename(chef["photo"])
+            ancien_chemin = os.path.join(DOSSIER_HISTORIQUE, ancien_nom)
+            if os.path.isfile(ancien_chemin):
+                os.remove(ancien_chemin)
+
+        flash("Les informations historiques ont été mises à jour.", "success")
+        return redirect(url_for("admin_historique"))
+
+    return render_template(
+        "admin/modifier_chef_historique.html",
+        chef=chef,
+        csrf_token=generer_csrf()
+    )
+
+
+@app.route("/admin/historique/<int:chef_id>/supprimer", methods=["POST"])
+@administrateur_requis
+def supprimer_chef_departement(chef_id):
+    verifier_csrf()
+
+    conn = get_db()
+    try:
+        chef = conn.execute(
+            "SELECT photo FROM chefs_departement WHERE id = ?",
+            (chef_id,)
+        ).fetchone()
+
+        if chef is None:
+            abort(404)
+
+        conn.execute(
+            "DELETE FROM chefs_departement WHERE id = ?",
+            (chef_id,)
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    if chef["photo"]:
+        nom_photo = os.path.basename(chef["photo"])
+        chemin_photo = os.path.join(DOSSIER_HISTORIQUE, nom_photo)
+        if os.path.isfile(chemin_photo):
+            os.remove(chemin_photo)
+
+    flash("L'entrée historique a été supprimée.", "success")
+    return redirect(url_for("admin_historique"))
+
+
 
 # ==================================================
 # GESTION DES FICHIERS TROP VOLUMINEUX

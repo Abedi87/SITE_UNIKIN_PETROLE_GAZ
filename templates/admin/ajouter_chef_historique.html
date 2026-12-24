@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Ajouter un chef de département{% endblock %}
+
+{% block content %}
+<section class="formulaire-professeur formulaire-historique">
+    <div class="formulaire-professeur-entete">
+        <h1>Ajouter un ancien chef de département</h1>
+        <p>Renseignez les informations historiques à publier.</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="champ-professeur">
+            <label for="nom">Nom complet *</label>
+            <input type="text" id="nom" name="nom" required maxlength="180"
+                   placeholder="Nom et postnom du responsable">
+        </div>
+
+        <div class="champ-professeur">
+            <label for="periode">Période du mandat *</label>
+            <input type="text" id="periode" name="periode" required maxlength="80"
+                   placeholder="Ex. : 2018 – 2022">
+            <small>Indiquez la période telle qu'elle doit apparaître sur le site.</small>
+        </div>
+
+        <div class="champ-professeur">
+            <label for="biographie">Biographie ou note historique</label>
+            <textarea id="biographie" name="biographie" rows="5"
+                      placeholder="Quelques éléments vérifiés sur le parcours ou le mandat."></textarea>
+        </div>
+
+        <div class="champ-professeur">
+            <label for="photo">Photographie (facultative)</label>
+            <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp">
+            <small>JPG, JPEG, PNG ou WEBP ; maximum 5 Mo.</small>
+        </div>
+
+        <div class="champ-professeur">
+            <label for="ordre_affichage">Ordre chronologique</label>
+            <input type="number" id="ordre_affichage" name="ordre_affichage"
+                   value="0" min="0">
+            <small>Utilisez 1 pour le plus ancien, 2 pour le suivant, etc.</small>
+        </div>
+
+        <div class="boutons-formulaire-professeur">
+            <button type="submit" class="btn-enregistrer-professeur">Enregistrer</button>
+            <a href="{{ url_for('admin_historique') }}" class="btn-retour-professeur">Annuler</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
